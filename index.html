@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Shugyo – 100 days</title>
-<meta name="claude:search" content="A minimal 100-day practice counter inspired by shugyo, the Japanese idea of austere training. Every practice has its own color and day count on one screen. Check in once a day; miss a day and the count resets to zero. The number can be edited. Saved on the device. Similar to a habit streak tracker.">
+<meta name="claude:search" content="A minimal 100-day practice counter inspired by shugyo, the Japanese idea of austere training. Every challenge has its own color and a day count that grows by itself. Tap reset when you slip and start again; the best run is kept. The number can be edited. Saved on the device. Similar to a habit streak tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shugyo">
@@ -64,35 +64,27 @@ textarea{width:100%;height:110px;margin:10px 0;font:12px/1.4 ui-monospace,Menlo,
 </details>
 <script>
 var KEY='shugyo:v2',CUT=4,COL=['#c8553d','#d6a23c','#5f9b6a','#4f86c6','#9a6fc2','#d1739a'],S={items:[]},editing=null,armed=null,newC=0;
-try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.items))S=r}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dn(){var d=new Date(Date.now()-CUT*36e5);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.items))S=r}catch(e){}
+S.items.forEach(function(it){if(typeof it.start!=='number')it.start=dn()-(it.count||0);it.best=it.best||0;delete it.count;delete it.last});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function find(id){return S.items.filter(function(x){return x.id===id})[0]}
-function settle(){
-  var t=dn(),ch=0;
-  S.items.forEach(function(it){
-    if(it.count>=100||it.last==null)return;
-    if(t-it.last>=2){it.best=Math.max(it.best||0,it.count);it.count=0;it.last=null;ch=1}
-  });
-  if(ch)save();
-}
+function cnt(it){return Math.max(0,dn()-it.start)}
 function render(){
-  settle();
-  var t=dn(),h='';
-  if(!S.items.length)h='<p class="empty">Name one practice and begin. Check in every day. Miss one and the count returns to zero.</p>';
+  var h='';
+  if(!S.items.length)h='<p class="empty">Name a challenge and begin. The days count by themselves. If you slip, reset and start again.</p>';
   S.items.forEach(function(it){
-    var c=COL[it.c%COL.length],done=it.last===t&&it.count>0,full=it.count>=100;
-    var lab=full?'Complete':done?'Done today':'Check in';
+    var c=COL[it.c%COL.length],n=cnt(it),full=n>=100,bst=Math.max(it.best,n);
     h+='<section class="card"><div class="top"><div class="l"><button class="dot" data-a="dot" data-id="'+it.id+'" style="background:'+c+'" aria-label="Change color"></button>'
-     +'<div><div class="name">'+esc(it.name)+'</div><div class="meta">'+(it.best>0?'Best '+it.best:'First run')+'</div></div></div>'
-     +'<button class="num" data-a="num" data-id="'+it.id+'" aria-label="Edit day count">'+it.count+'<small>of 100</small></button></div>'
-     +'<div class="bar"><i style="width:'+it.count+'%;background:'+c+'"></i></div>'
-     +'<button class="go" data-a="go" data-id="'+it.id+'"'+(full?' disabled':'')+' style="border-color:'+c+';'+(done||full?'background:'+c+';color:#14171f':'')+'">'+lab+'</button>';
+     +'<div><div class="name">'+esc(it.name)+'</div><div class="meta">'+(it.best>0?'Best '+bst:'First run')+(full?' · 100 reached':'')+'</div></div></div>'
+     +'<button class="num" data-a="num" data-id="'+it.id+'" aria-label="Edit day count">'+n+'<small>of 100</small></button></div>'
+     +'<div class="bar"><i style="width:'+Math.min(100,n)+'%;background:'+c+'"></i></div>'
+     +'<button class="go" data-a="reset" data-id="'+it.id+'" style="border-color:'+c+';'+(armed===it.id?'background:'+c+';color:#14171f':'')+'">'+(armed===it.id?'Tap again to reset':'I slipped, reset')+'</button>';
     if(editing===it.id){
-      h+='<div class="edit"><input class="n" id="ev" type="number" inputmode="numeric" min="0" max="100" value="'+it.count+'">'
+      h+='<div class="edit"><input class="n" id="ev" type="number" inputmode="numeric" min="0" value="'+n+'">'
        +'<button class="sm pri" data-a="save" data-id="'+it.id+'">Save</button><button class="sm" data-a="cancel">Cancel</button>'
-       +'<button class="sm'+(armed===it.id?' arm':'')+'" data-a="del" data-id="'+it.id+'" style="margin-left:auto">'+(armed===it.id?'Tap to remove':'Remove')+'</button></div>';
+       +'<button class="sm'+(armed==='del'+it.id?' arm':'')+'" data-a="del" data-id="'+it.id+'" style="margin-left:auto">'+(armed==='del'+it.id?'Tap to remove':'Remove')+'</button></div>';
     }
     h+='</section>';
   });
@@ -104,12 +96,12 @@ function swatches(){
 }
 function add(){
   var el=document.getElementById('nm'),v=el.value.trim();if(!v)return;
-  S.items.push({id:'p'+Date.now(),name:v,c:newC,count:0,best:0,last:null});
+  S.items.push({id:'p'+Date.now(),name:v,c:newC,start:dn(),best:0});
   newC=(newC+1)%COL.length;el.value='';el.blur();swatches();save();render();
 }
 document.body.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  var a=b.dataset.a,it=b.dataset.id?find(b.dataset.id):null,t=dn();
+  var a=b.dataset.a,it=b.dataset.id?find(b.dataset.id):null;
   if(a==='add'){add();return}
   if(a==='sw'){newC=+b.dataset.i;swatches();return}
   if(a==='imp'){
@@ -120,27 +112,24 @@ document.body.addEventListener('click',function(e){
   }
   if(a==='cancel'){editing=null;armed=null;render();return}
   if(!it)return;
-  if(a==='go'){
-    if(it.count>=100)return;
-    if(it.last===t&&it.count>0){it.count--;it.last=it.count>0?t-1:null}
-    else{it.count++;it.last=t;it.best=Math.max(it.best||0,it.count)}
+  if(a==='reset'){
+    if(armed===it.id){it.best=Math.max(it.best,cnt(it));it.start=dn();armed=null}
+    else{armed=it.id;render();return}
   }else if(a==='dot'){it.c=(it.c+1)%COL.length}
   else if(a==='num'){editing=editing===it.id?null:it.id;armed=null;render();return}
   else if(a==='save'){
     var n=parseInt(document.getElementById('ev').value,10);
-    if(isNaN(n))n=it.count;
-    n=Math.max(0,Math.min(100,n));
-    it.count=n;if(n===0)it.last=null;
-    editing=null;armed=null;
+    if(isNaN(n))n=cnt(it);
+    it.start=dn()-Math.max(0,n);editing=null;armed=null;
   }else if(a==='del'){
-    if(armed===it.id){S.items=S.items.filter(function(x){return x!==it});armed=null;editing=null}
-    else{armed=it.id;render();return}
+    if(armed==='del'+it.id){S.items=S.items.filter(function(x){return x!==it});armed=null;editing=null}
+    else{armed='del'+it.id;render();return}
   }
   save();render();
 });
 document.getElementById('nm').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-swatches();render();
+save();swatches();render();
 </script>
 </body>
 </html>
