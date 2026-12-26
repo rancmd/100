@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Shugyo – 100 days</title>
-<meta name="claude:search" content="A minimal 100-day practice counter inspired by shugyo, the Japanese idea of austere training. Every challenge has its own color and a day count that grows by itself. Tap reset when you slip and start again; the best run is kept. The number can be edited. Saved on the device. Similar to a habit streak tracker.">
+<meta name="claude:search" content="A minimal day counter inspired by shugyo, the Japanese idea of austere training. Each challenge is a colored square with a day count that grows by itself. Tap a square twice to reset when you slip; the best run is kept. Saved on the device. Similar to a habit streak or days-clean counter.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shugyo">
@@ -15,55 +15,39 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#12151d;--fg:#e6e4de;--dim:#e6e4de1f;--mid:#e6e4de80;--ink:#e6e4de;--on:#12151d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font:16px/1.5 "Shippori Mincho",Georgia,"Hiragino Mincho ProN",serif;max-width:480px;margin:0 auto;padding:20px 18px 60px}
+body{font:16px/1.5 "Shippori Mincho",Georgia,"Hiragino Mincho ProN",serif;max-width:480px;margin:0 auto;padding:20px 18px 60px;-webkit-user-select:none;user-select:none}
 header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
-h1{font-size:30px;margin:0;font-weight:700;letter-spacing:.08em}
+h1{font-size:28px;margin:0;font-weight:700;letter-spacing:.08em}
 header span{color:var(--mid);font-size:14px}
 button{font:inherit;color:var(--fg)}
-.card{padding:18px 0 20px;border-top:1px solid var(--dim)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.l{display:flex;align-items:center;gap:12px;min-width:0}
-.dot{width:26px;height:26px;border-radius:50%;border:0;padding:0;flex:none}
-.name{font-size:20px;font-weight:700;word-break:break-word;line-height:1.25}
-.meta{color:var(--mid);font-size:13px}
-.num{background:none;border:0;padding:0 0 0 8px;font-size:50px;line-height:1;font-weight:700;text-align:right;min-width:64px}
-.num small{display:block;font-size:12px;font-weight:500;color:var(--mid);margin-top:2px}
-.bar{height:3px;background:var(--dim);margin:14px 0}
-.bar i{display:block;height:100%}
-.go{width:100%;min-height:48px;background:none;border-radius:4px;font-weight:700;font-size:16px;border:1.5px solid}
-.go:disabled{opacity:.5}
-.edit{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
-input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--mid);border-radius:4px;background:none;color:var(--fg);min-width:0}
-input.n{width:90px}
-.sm{min-height:44px;padding:0 14px;border:1px solid var(--dim);background:none;border-radius:4px;color:var(--mid);font-size:14px}
-.sm.pri{border-color:var(--ink);color:var(--fg)}
-.sm.arm{border-color:#c8553d;color:#c8553d}
-.add{margin:0 0 22px}
-.add .r{display:flex;gap:10px}
-.add .r input{flex:1}
-.sw{display:flex;gap:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sq{position:relative;aspect-ratio:1;border-radius:12px;color:#14171f;padding:14px;overflow:hidden;cursor:pointer}
+.sq.hit{box-shadow:inset 0 0 0 3px #14171f88}
+.nm{font-size:19px;font-weight:700;line-height:1.2;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bs{font-size:13px;opacity:.7;margin-top:2px}
+.n{position:absolute;right:14px;bottom:8px;font-size:60px;line-height:1;font-weight:700}
+.ov{position:absolute;inset:0;background:#14171fe6;color:#e6e4de;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;font-size:17px;line-height:1.3}
+.ed{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:1px solid #e6e4de66;background:none;border-radius:18px;color:#e6e4de;font-size:13px}
+.plus{aspect-ratio:1;border:1.5px dashed var(--mid);border-radius:12px;background:none;color:var(--mid);font-size:44px;font-weight:500}
+.wide{grid-column:1/-1;border:2px solid;border-radius:12px;padding:14px}
+input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--mid);border-radius:6px;background:none;color:var(--fg);width:100%;min-width:0;-webkit-user-select:text;user-select:text}
+.step{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}
+.step b{font-size:44px;min-width:90px;text-align:center;line-height:1}
+.step button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--mid);background:none;font-size:26px;line-height:1}
+.sw{display:flex;gap:12px;justify-content:center;margin:14px 0}
 .sw button{width:30px;height:30px;border-radius:50%;border:0;padding:0;outline:2px solid transparent;outline-offset:3px}
 .sw button.on{outline-color:var(--fg)}
-.empty{color:var(--mid);margin:26px 0}
-details{margin-top:30px;border-top:1px solid var(--dim);padding-top:14px;color:var(--mid);font-size:14px}
-summary{min-height:32px}
-textarea{width:100%;height:110px;margin:10px 0;font:12px/1.4 ui-monospace,Menlo,monospace;background:none;color:var(--fg);border:1px solid var(--dim);border-radius:4px;padding:8px}
+.act{display:flex;justify-content:space-between;gap:10px}
+.sm{min-height:44px;padding:0 16px;border:1px solid var(--dim);background:none;border-radius:6px;color:var(--mid);font-size:15px}
+.sm.pri{border-color:var(--ink);color:var(--fg)}
+.sm.arm{border-color:#c8553d;color:#c8553d}
 </style>
 </head>
 <body>
-<header><h1>修行</h1><span>Shugyo · 100 days</span></header>
-<div class="add">
-  <div class="r"><input id="nm" placeholder="New practice, for example Drawing" maxlength="40" enterkeyhint="done"><button class="sm pri" data-a="add">Begin</button></div>
-  <div class="sw" id="sw"></div>
-</div>
-<main id="list"></main>
-<details><summary>Backup</summary>
-<p>Copy this text somewhere safe. Paste it back here to restore.</p>
-<textarea id="bk" spellcheck="false"></textarea>
-<button class="sm" data-a="imp">Restore from text</button> <span id="msg"></span>
-</details>
+<header><h1>修行</h1><span>Shugyo</span></header>
+<main class="grid" id="g"></main>
 <script>
-var KEY='shugyo:v2',CUT=4,COL=['#c8553d','#d6a23c','#5f9b6a','#4f86c6','#9a6fc2','#d1739a'],S={items:[]},editing=null,armed=null,newC=0;
+var KEY='shugyo:v2',CUT=4,COL=['#c8553d','#d6a23c','#5f9b6a','#4f86c6','#9a6fc2','#d1739a'],S={items:[]},armed=null,delArm=null,editing=null,adding=false,newC=0,newName='',tm=null;
 function dn(){var d=new Date(Date.now()-CUT*36e5);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.items))S=r}catch(e){}
 S.items.forEach(function(it){if(typeof it.start!=='number')it.start=dn()-(it.count||0);it.best=it.best||0;delete it.count;delete it.last});
@@ -71,65 +55,74 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function find(id){return S.items.filter(function(x){return x.id===id})[0]}
 function cnt(it){return Math.max(0,dn()-it.start)}
+function sws(cur,a,id){return '<div class="sw">'+COL.map(function(c,i){return '<button data-a="'+a+'" data-i="'+i+'"'+(id?' data-id="'+id+'"':'')+' class="'+(i===cur?'on':'')+'" style="background:'+c+'" aria-label="Color '+(i+1)+'"></button>'}).join('')+'</div>'}
 function render(){
   var h='';
-  if(!S.items.length)h='<p class="empty">Name a challenge and begin. The days count by themselves. If you slip, reset and start again.</p>';
   S.items.forEach(function(it){
-    var c=COL[it.c%COL.length],n=cnt(it),full=n>=100,bst=Math.max(it.best,n);
-    h+='<section class="card"><div class="top"><div class="l"><button class="dot" data-a="dot" data-id="'+it.id+'" style="background:'+c+'" aria-label="Change color"></button>'
-     +'<div><div class="name">'+esc(it.name)+'</div><div class="meta">'+(it.best>0?'Best '+bst:'First run')+(full?' · 100 reached':'')+'</div></div></div>'
-     +'<button class="num" data-a="num" data-id="'+it.id+'" aria-label="Edit day count">'+n+'<small>of 100</small></button></div>'
-     +'<div class="bar"><i style="width:'+Math.min(100,n)+'%;background:'+c+'"></i></div>'
-     +'<button class="go" data-a="reset" data-id="'+it.id+'" style="border-color:'+c+';'+(armed===it.id?'background:'+c+';color:#14171f':'')+'">'+(armed===it.id?'Tap again to reset':'I slipped, reset')+'</button>';
+    var c=COL[it.c%COL.length],n=cnt(it);
     if(editing===it.id){
-      h+='<div class="edit"><input class="n" id="ev" type="number" inputmode="numeric" min="0" value="'+n+'">'
-       +'<button class="sm pri" data-a="save" data-id="'+it.id+'">Save</button><button class="sm" data-a="cancel">Cancel</button>'
-       +'<button class="sm'+(armed==='del'+it.id?' arm':'')+'" data-a="del" data-id="'+it.id+'" style="margin-left:auto">'+(armed==='del'+it.id?'Tap to remove':'Remove')+'</button></div>';
+      h+='<div class="wide" style="border-color:'+c+'"><input id="en" value="'+esc(it.name)+'" maxlength="40" aria-label="Name">'
+       +'<div class="step"><button data-a="minus" data-id="'+it.id+'" aria-label="Minus one day">−</button><b id="ev">'+n+'</b><button data-a="plus1" data-id="'+it.id+'" aria-label="Plus one day">+</button></div>'
+       +sws(it.c,'col',it.id)
+       +'<div class="act"><button class="sm'+(delArm===it.id?' arm':'')+'" data-a="del" data-id="'+it.id+'">'+(delArm===it.id?'Tap to remove':'Remove')+'</button><button class="sm pri" data-a="done">Done</button></div></div>';
+      return;
     }
-    h+='</section>';
+    h+='<div class="sq'+(n>=100?' hit':'')+'" role="button" tabindex="0" data-a="sq" data-id="'+it.id+'" style="background:'+c+'">'
+     +'<div class="nm">'+esc(it.name)+'</div><div class="bs">'+(it.best>0?'Best '+Math.max(it.best,n):'First run')+'</div><div class="n">'+n+'</div>'
+     +(armed===it.id?'<div class="ov">Tap again to reset<button class="ed" data-a="edit" data-id="'+it.id+'">Edit</button></div>':'')+'</div>';
   });
-  document.getElementById('list').innerHTML=h;
-  document.getElementById('bk').value=JSON.stringify(S);
+  if(adding){
+    h+='<div class="wide" style="border-color:'+COL[newC]+'"><input id="nn" value="'+esc(newName)+'" placeholder="Name, for example Drawing" maxlength="40" enterkeyhint="done">'
+     +sws(newC,'nsw')+'<div class="act"><button class="sm" data-a="cancel">Cancel</button><button class="sm pri" data-a="begin">Begin</button></div></div>';
+  }else h+='<button class="plus" data-a="new" aria-label="Add a challenge">+</button>';
+  document.getElementById('g').innerHTML=h;
 }
-function swatches(){
-  document.getElementById('sw').innerHTML=COL.map(function(c,i){return '<button data-a="sw" data-i="'+i+'" class="'+(i===newC?'on':'')+'" style="background:'+c+'" aria-label="Color '+(i+1)+'"></button>'}).join('');
+function arm(id){
+  armed=id;render();clearTimeout(tm);
+  tm=setTimeout(function(){if(armed===id){armed=null;render()}},4000);
 }
-function add(){
-  var el=document.getElementById('nm'),v=el.value.trim();if(!v)return;
+function begin(){
+  var v=newName.trim();if(!v)return;
   S.items.push({id:'p'+Date.now(),name:v,c:newC,start:dn(),best:0});
-  newC=(newC+1)%COL.length;el.value='';el.blur();swatches();save();render();
+  newC=(newC+1)%COL.length;newName='';adding=false;save();render();
 }
 document.body.addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
-  var a=b.dataset.a,it=b.dataset.id?find(b.dataset.id):null;
-  if(a==='add'){add();return}
-  if(a==='sw'){newC=+b.dataset.i;swatches();return}
-  if(a==='imp'){
-    var m=document.getElementById('msg');
-    try{var r=JSON.parse(document.getElementById('bk').value);if(!r||!Array.isArray(r.items))throw 0;S=r;save();render();m.textContent='Restored.'}
-    catch(x){m.textContent='That text is not a valid backup.'}
+  var el=e.target.closest('[data-a]');
+  if(!el){if(armed||delArm){armed=null;delArm=null;render()}return}
+  var a=el.dataset.a,id=el.dataset.id,it=id?find(id):null;
+  if(armed&&armed!==id)armed=null;
+  if(delArm&&delArm!==id)delArm=null;
+  if(a==='sq'&&it){
+    if(armed===id){it.best=Math.max(it.best,cnt(it));it.start=dn();armed=null;save();render()}
+    else arm(id);
     return;
   }
-  if(a==='cancel'){editing=null;armed=null;render();return}
-  if(!it)return;
-  if(a==='reset'){
-    if(armed===it.id){it.best=Math.max(it.best,cnt(it));it.start=dn();armed=null}
-    else{armed=it.id;render();return}
-  }else if(a==='dot'){it.c=(it.c+1)%COL.length}
-  else if(a==='num'){editing=editing===it.id?null:it.id;armed=null;render();return}
-  else if(a==='save'){
-    var n=parseInt(document.getElementById('ev').value,10);
-    if(isNaN(n))n=cnt(it);
-    it.start=dn()-Math.max(0,n);editing=null;armed=null;
-  }else if(a==='del'){
-    if(armed==='del'+it.id){S.items=S.items.filter(function(x){return x!==it});armed=null;editing=null}
-    else{armed='del'+it.id;render();return}
+  if(a==='edit'&&it){editing=id;armed=null;adding=false;render();return}
+  if(a==='minus'&&it){if(cnt(it)>0){it.start++;save()}document.getElementById('ev').textContent=cnt(it);return}
+  if(a==='plus1'&&it){it.start--;save();document.getElementById('ev').textContent=cnt(it);return}
+  if(a==='col'&&it){it.c=+el.dataset.i;save();render();return}
+  if(a==='del'&&it){
+    if(delArm===id){S.items=S.items.filter(function(x){return x!==it});delArm=null;editing=null;save();render()}
+    else{delArm=id;render()}
+    return;
   }
-  save();render();
+  if(a==='done'){editing=null;delArm=null;render();return}
+  if(a==='new'){adding=true;editing=null;armed=null;render();var n=document.getElementById('nn');if(n)n.focus();return}
+  if(a==='nsw'){newC=+el.dataset.i;render();return}
+  if(a==='cancel'){adding=false;newName='';render();return}
+  if(a==='begin'){begin();return}
 });
-document.getElementById('nm').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+document.body.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='nn')newName=t.value;
+  if(t.id==='en'&&editing){var it=find(editing);if(it){it.name=t.value;save()}}
+});
+document.body.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.id==='nn')begin();
+  if(e.key==='Enter'&&e.target.id==='en')e.target.blur();
+});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-save();swatches();render();
+save();render();
 </script>
 </body>
 </html>
